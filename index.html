@@ -1,0 +1,1145 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="dark light" />
+<meta name="theme-color" content="#100e0d" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<title>Rawi · story shelf</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231b1817'/%3E%3Cpath d='M32 20c-4-3.2-9.2-4.8-16-4.5-1.6 0-3 1.4-3 3v25c0 1.6 1.4 2.8 3 2.8 6.8-.2 12 1.2 16 4.4 4-3.2 9.2-4.6 16-4.4 1.6 0 3-1.2 3-2.8v-25c0-1.6-1.4-3-3-3-6.8-.3-12 1.3-16 4.5Z' fill='none' stroke='%23f08a4b' stroke-width='3.4' stroke-linejoin='round'/%3E%3Cpath d='M32 20v25' stroke='%23f08a4b' stroke-width='3.4' stroke-linecap='round'/%3E%3C/svg%3E">
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+
+  html[data-theme="dark"] {
+    --bg: #100e0d;
+    --bg-soft: #171412;
+    --surface: #1b1817;
+    --surface-2: #241f1d;
+    --text: #f2ebe2;
+    --muted: #a49a90;
+    --line: #2e2825;
+    --accent: #f08a4b;
+    --accent-ink: #1a0f07;
+    --accent-soft: #3a2418;
+    --star: #f0b429;
+    --shadow: 0 1px 2px rgba(0,0,0,.45), 0 12px 30px -16px rgba(0,0,0,.8);
+    --scrim: rgba(0,0,0,.6);
+  }
+  html[data-theme="light"] {
+    --bg: #f7f3ec;
+    --bg-soft: #efe9df;
+    --surface: #fffdfa;
+    --surface-2: #f2ebe0;
+    --text: #1b1815;
+    --muted: #7a7168;
+    --line: #e3d9cc;
+    --accent: #b8461f;
+    --accent-ink: #fff8f3;
+    --accent-soft: #f8e4d9;
+    --star: #cf8b00;
+    --shadow: 0 1px 2px rgba(28,24,20,.06), 0 10px 26px -14px rgba(28,24,20,.22);
+    --scrim: rgba(40,32,24,.35);
+  }
+
+  :root {
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    --serif: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, "Noto Serif", serif;
+    --r: 16px;
+    --tap: 44px;
+  }
+
+  [hidden] { display: none !important; }
+
+  html, body { height: 100%; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    -webkit-font-smoothing: antialiased;
+    -webkit-tap-highlight-color: transparent;
+    overscroll-behavior-y: none;
+    overflow-x: hidden;
+  }
+  button, input, textarea { font: inherit; color: inherit; }
+  button { background: none; border: 0; padding: 0; cursor: pointer; }
+  h1, h2, h3, p { margin: 0; }
+
+  /* ---------- shell ---------- */
+  .app { display: flex; flex-direction: column; min-height: 100%; }
+
+  .top {
+    position: sticky; top: 0; z-index: 20;
+    display: flex; align-items: center; gap: 10px;
+    padding: calc(env(safe-area-inset-top, 0px) + 12px) 16px 12px;
+    background: color-mix(in srgb, var(--bg) 86%, transparent);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border-bottom: 1px solid transparent;
+    transition: border-color .2s;
+  }
+  .top.scrolled { border-bottom-color: var(--line); }
+  .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+  .mark {
+    width: 34px; height: 34px; flex: 0 0 34px;
+    display: grid; place-items: center;
+    border-radius: 11px;
+    background: var(--accent-soft);
+    color: var(--accent);
+  }
+  .mark svg { width: 19px; height: 19px; display: block; }
+  .brand .name { font-family: var(--serif); font-size: 19px; font-weight: 600; letter-spacing: .2px; line-height: 1.1; }
+  .brand .tag { font-size: 10.5px; color: var(--muted); letter-spacing: 1.2px; text-transform: uppercase; margin-top: 3px; background: none; padding: 0; border: 0; }
+  .top .spacer { flex: 1; }
+  .icon {
+    width: var(--tap); height: var(--tap);
+    display: grid; place-items: center;
+    border-radius: 12px; color: var(--text);
+    transition: background .15s, color .15s, transform .1s;
+  }
+  .icon svg { width: 21px; height: 21px; display: block; }
+  .icon:active { transform: scale(.94); background: var(--surface-2); }
+  .icon.accent { color: var(--star); }
+
+  /* ---------- search + filters ---------- */
+  .controls { padding: 4px 16px 0; }
+  .search {
+    display: flex; align-items: center; gap: 9px;
+    height: 46px; padding: 0 12px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    transition: border-color .18s, box-shadow .18s;
+  }
+  .search:focus-within { border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 16%, transparent); }
+  .search svg { width: 18px; height: 18px; color: var(--muted); flex: 0 0 18px; }
+  .search input {
+    flex: 1; min-width: 0; height: 100%;
+    border: 0; background: none; outline: none;
+    font-size: 16px;
+  }
+  .search input::placeholder { color: var(--muted); }
+  .search input::-webkit-search-cancel-button { display: none; }
+  .search .clear { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; color: var(--muted); background: var(--surface-2); font-size: 17px; line-height: 1; }
+
+  .chips {
+    display: flex; gap: 8px; align-items: center;
+    padding: 12px 16px 10px;
+    margin: 0 -16px;
+    overflow-x: auto; overflow-y: hidden;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+  .chips::-webkit-scrollbar { display: none; }
+  .chip {
+    flex: 0 0 auto;
+    height: 34px; padding: 0 14px;
+    display: inline-flex; align-items: center; gap: 6px;
+    border-radius: 999px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    color: var(--muted);
+    font-size: 13.5px; font-weight: 500;
+    white-space: nowrap;
+    transition: background .15s, color .15s, border-color .15s;
+  }
+  .chip .n { font-size: 11.5px; opacity: .7; }
+  .chip.on { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); font-weight: 600; }
+  .chip.on .n { opacity: .8; }
+  .chip:active { transform: scale(.97); }
+
+  /* ---------- list ---------- */
+  .list {
+    flex: 1;
+    padding: 2px 16px calc(env(safe-area-inset-bottom, 0px) + 104px);
+    display: flex; flex-direction: column; gap: 10px;
+  }
+  .list-meta { font-size: 12px; color: var(--muted); padding: 2px 2px 2px; letter-spacing: .2px; }
+
+  .card {
+    position: relative;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--r);
+    padding: 13px 14px 12px;
+    box-shadow: var(--shadow);
+    transition: transform .12s ease, border-color .15s;
+    cursor: pointer;
+    outline: none;
+  }
+  .card:active { transform: scale(.985); }
+  .card:focus-visible { border-color: var(--accent); }
+  .card-top { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; min-height: 22px; }
+  .card-kicker { display: flex; align-items: center; gap: 6px; min-width: 0; flex: 1; font-size: 11.5px; color: var(--muted); letter-spacing: .2px; }
+  .card-kicker .sub { color: var(--accent); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 60%; }
+  .card-kicker .dot { opacity: .5; }
+  .card-kicker .date { white-space: nowrap; }
+  .star {
+    width: 34px; height: 34px; margin: -8px -6px -8px 0;
+    display: grid; place-items: center;
+    border-radius: 50%;
+    font-size: 18px; line-height: 1;
+    color: color-mix(in srgb, var(--muted) 55%, transparent);
+    transition: color .15s, transform .12s;
+  }
+  .star.on { color: var(--star); }
+  .star:active { transform: scale(.85); }
+  .card .title {
+    font-size: 16.5px; line-height: 1.36; font-weight: 650;
+    letter-spacing: -.1px;
+    display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;
+  }
+  .card .excerpt {
+    margin-top: 5px;
+    font-size: 13.5px; line-height: 1.5; color: var(--muted);
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+  }
+  .card-meta { display: flex; align-items: center; gap: 8px; margin-top: 10px; font-size: 11.5px; color: var(--muted); flex-wrap: wrap; }
+  .card-meta .sep { width: 3px; height: 3px; border-radius: 50%; background: currentColor; opacity: .45; }
+  .tags { display: flex; gap: 5px; flex-wrap: wrap; }
+  .tag {
+    font-size: 11px; padding: 2.5px 8px; border-radius: 999px;
+    background: var(--surface-2); color: var(--muted);
+    border: 1px solid transparent;
+  }
+
+  /* ---------- empty ---------- */
+  .empty {
+    margin: 26px 0 0;
+    padding: 34px 22px 30px;
+    text-align: center;
+    border: 1px dashed var(--line);
+    border-radius: 20px;
+    background: linear-gradient(180deg, color-mix(in srgb, var(--surface) 60%, transparent), transparent);
+  }
+  .empty .ic { width: 46px; height: 46px; margin: 0 auto 12px; color: var(--accent); opacity: .9; }
+  .empty h3 { font-family: var(--serif); font-size: 19px; font-weight: 600; }
+  .empty p { margin-top: 6px; font-size: 13.5px; line-height: 1.55; color: var(--muted); }
+  .empty button {
+    margin-top: 16px; height: 42px; padding: 0 18px; border-radius: 12px;
+    background: var(--accent); color: var(--accent-ink); font-weight: 600; font-size: 14px;
+  }
+
+  /* ---------- fab ---------- */
+  .fab {
+    position: fixed; z-index: 25;
+    right: 18px; bottom: calc(env(safe-area-inset-bottom, 0px) + 18px);
+    width: 58px; height: 58px; border-radius: 20px;
+    background: var(--accent); color: var(--accent-ink);
+    display: grid; place-items: center;
+    box-shadow: 0 10px 26px -8px color-mix(in srgb, var(--accent) 65%, transparent), 0 2px 6px rgba(0,0,0,.25);
+    transition: transform .12s ease;
+  }
+  .fab svg { width: 26px; height: 26px; }
+  .fab:active { transform: scale(.93); }
+
+  /* ---------- reader ---------- */
+  .reader {
+    position: fixed; inset: 0; z-index: 40;
+    background: var(--bg);
+    display: flex; flex-direction: column;
+    transform: translateY(100%);
+    transition: transform .28s cubic-bezier(.32,.72,0,1);
+    visibility: hidden;
+  }
+  .reader.open { transform: translateY(0); visibility: visible; }
+  .rbar {
+    position: relative; flex: 0 0 auto;
+    display: flex; align-items: center; gap: 4px;
+    padding: calc(env(safe-area-inset-top, 0px) + 8px) 10px 8px;
+    background: color-mix(in srgb, var(--bg) 90%, transparent);
+    backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+    border-bottom: 1px solid var(--line);
+  }
+  .rbar .grow { flex: 1; }
+  .rbar #rStar { color: color-mix(in srgb, var(--muted) 60%, transparent); }
+  .rbar #rStar.accent { color: var(--star); }
+  .rbar .progress { position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; background: transparent; }
+  .rbar .progress i { display: block; height: 100%; width: 0; background: var(--accent); transition: width .1s linear; }
+  .rscroll { flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; }
+  .rbody { padding: 22px 20px calc(env(safe-area-inset-bottom, 0px) + 56px); max-width: 40em; margin: 0 auto; }
+  .rkicker { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--muted); margin-bottom: 10px; letter-spacing: .2px; flex-wrap: wrap; }
+  .rkicker .sub { color: var(--accent); font-weight: 600; }
+  .rbody h1 {
+    font-family: var(--serif);
+    font-size: 27px; line-height: 1.24; font-weight: 600;
+    letter-spacing: -.3px;
+    text-wrap: balance;
+  }
+  .rmeta { display: flex; align-items: center; gap: 8px; margin-top: 12px; padding-bottom: 18px; border-bottom: 1px solid var(--line); font-size: 12px; color: var(--muted); flex-wrap: wrap; }
+  .rtext {
+    margin-top: 20px;
+    font-family: var(--serif);
+    font-size: var(--fs, 18px);
+    line-height: 1.72;
+    letter-spacing: .1px;
+  }
+  .rtext p { margin: 0 0 1.05em; white-space: pre-wrap; overflow-wrap: break-word; }
+  .rtext p:first-of-type::first-letter { font-size: 1.02em; }
+  .rend { margin-top: 26px; padding-top: 20px; border-top: 1px solid var(--line); }
+  .linkbtn {
+    display: inline-flex; align-items: center; gap: 8px;
+    height: 44px; padding: 0 16px; border-radius: 12px;
+    background: var(--surface); border: 1px solid var(--line);
+    color: var(--text); font-size: 14px; font-weight: 550; text-decoration: none;
+  }
+  .linkbtn svg { width: 16px; height: 16px; color: var(--accent); }
+
+  .sizepop {
+    position: fixed; z-index: 45;
+    top: calc(env(safe-area-inset-top, 0px) + 56px); right: 12px;
+    display: flex; align-items: center; gap: 2px;
+    padding: 6px; border-radius: 14px;
+    background: var(--surface); border: 1px solid var(--line);
+    box-shadow: var(--shadow);
+    transform-origin: top right;
+    animation: pop .14s ease-out;
+  }
+  .sizepop button { width: 44px; height: 38px; border-radius: 10px; display: grid; place-items: center; }
+  .sizepop button:active { background: var(--surface-2); }
+  .sizepop .val { min-width: 40px; text-align: center; font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
+  @keyframes pop { from { opacity: 0; transform: scale(.94); } to { opacity: 1; transform: scale(1); } }
+
+  /* ---------- sheet ---------- */
+  .scrim { position: fixed; inset: 0; z-index: 50; background: var(--scrim); opacity: 0; transition: opacity .22s; pointer-events: none; }
+  .scrim.on { opacity: 1; pointer-events: auto; }
+  .sheet {
+    position: fixed; z-index: 51; left: 0; right: 0; bottom: 0;
+    max-height: 90vh; display: flex; flex-direction: column;
+    background: var(--bg-soft);
+    border-radius: 22px 22px 0 0;
+    border-top: 1px solid var(--line);
+    box-shadow: 0 -20px 50px -20px rgba(0,0,0,.5);
+    transform: translateY(100%);
+    transition: transform .28s cubic-bezier(.32,.72,0,1);
+    visibility: hidden;
+  }
+  .sheet.open { transform: translateY(0); visibility: visible; }
+  .grip { width: 38px; height: 4px; border-radius: 99px; background: var(--line); margin: 9px auto 4px; flex: 0 0 auto; }
+  .sheet-head { display: flex; align-items: center; gap: 8px; padding: 6px 14px 10px 20px; flex: 0 0 auto; }
+  .sheet-head h2 { font-size: 17px; font-weight: 650; flex: 1; letter-spacing: -.1px; }
+  .sheet-head .icon { width: 40px; height: 40px; }
+  .sheet-body { overflow-y: auto; padding: 2px 20px calc(env(safe-area-inset-bottom, 0px) + 20px); -webkit-overflow-scrolling: touch; }
+  .sheet-foot { flex: 0 0 auto; padding: 12px 20px calc(env(safe-area-inset-bottom, 0px) + 14px); border-top: 1px solid var(--line); background: var(--bg-soft); }
+  .btn-primary {
+    width: 100%; height: 50px; border-radius: 14px;
+    background: var(--accent); color: var(--accent-ink);
+    font-size: 15.5px; font-weight: 650;
+    display: grid; place-items: center;
+  }
+  .btn-primary:active { transform: scale(.99); }
+
+  .field { margin-top: 16px; }
+  .field label { display: block; font-size: 12px; font-weight: 600; letter-spacing: .5px; text-transform: uppercase; color: var(--muted); margin-bottom: 7px; }
+  .field label .opt { text-transform: none; letter-spacing: 0; font-weight: 400; opacity: .8; }
+  .field input, .field textarea {
+    width: 100%;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 12px 13px;
+    font-size: 16px; line-height: 1.5;
+    outline: none;
+    transition: border-color .15s, box-shadow .15s;
+  }
+  .field textarea { min-height: 168px; resize: vertical; font-size: 15px; }
+  .field input:focus, .field textarea:focus { border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 15%, transparent); }
+  .field input::placeholder, .field textarea::placeholder { color: var(--muted); opacity: .85; }
+  .hint { font-size: 12px; color: var(--muted); margin-top: 6px; line-height: 1.45; }
+  .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+  .menu-item {
+    width: 100%; display: flex; align-items: center; gap: 12px;
+    padding: 15px 4px; text-align: left;
+    border-bottom: 1px solid var(--line);
+    font-size: 15px;
+  }
+  .menu-item:last-child { border-bottom: 0; }
+  .menu-item svg { width: 20px; height: 20px; color: var(--accent); flex: 0 0 20px; }
+  .menu-item .sub2 { display: block; font-size: 12.5px; color: var(--muted); margin-top: 2px; line-height: 1.4; }
+  .menu-item.danger { color: #e2604a; }
+  .menu-item.danger svg { color: #e2604a; }
+  .menu-item[disabled] { opacity: .5; }
+
+  /* ---------- toast ---------- */
+  .toast {
+    position: fixed; z-index: 60; left: 50%; bottom: calc(env(safe-area-inset-bottom, 0px) + 90px);
+    transform: translate(-50%, 12px);
+    background: var(--surface); color: var(--text);
+    border: 1px solid var(--line);
+    padding: 11px 16px; border-radius: 999px;
+    font-size: 13.5px; font-weight: 500;
+    box-shadow: var(--shadow);
+    opacity: 0; pointer-events: none;
+    transition: opacity .2s, transform .2s;
+    max-width: calc(100vw - 40px);
+  }
+  .toast.on { opacity: 1; transform: translate(-50%, 0); }
+
+  @media (min-width: 700px) {
+    .top, .controls, .list { width: 100%; max-width: 680px; margin-left: auto; margin-right: auto; }
+    .fab { right: calc(50vw - 322px); }
+    .rbody { max-width: 42em; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    * { transition-duration: .01ms !important; animation-duration: .01ms !important; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="top" id="top">
+    <div class="brand">
+      <div class="mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6.5C10.4 5.2 8.3 4.6 5.5 4.7c-.8 0-1.5.7-1.5 1.5v10.4c0 .8.7 1.4 1.5 1.4 2.8-.1 4.9.5 6.5 1.8"/><path d="M12 6.5c1.6-1.3 3.7-1.9 6.5-1.8.8 0 1.5.7 1.5 1.5v10.4c0 .8-.7 1.4-1.5 1.4-2.8-.1-4.9.5-6.5 1.8"/><path d="M12 6.5v13"/></svg>
+      </div>
+      <div>
+        <div class="name">Rawi</div>
+        <div class="tag">story shelf</div>
+      </div>
+    </div>
+    <div class="spacer"></div>
+    <button class="icon" id="themeBtn" aria-label="Switch theme">
+      <svg id="themeIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z"/></svg>
+    </button>
+    <button class="icon" id="menuBtn" aria-label="Backup and options">
+      <svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5.5" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="12" cy="18.5" r="1.7"/></svg>
+    </button>
+  </header>
+
+  <div class="controls">
+    <div class="search">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg>
+      <input id="q" type="search" placeholder="Search your stories" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search" aria-label="Search your stories" />
+      <button class="clear" id="clearQ" hidden aria-label="Clear search">×</button>
+    </div>
+    <div class="chips" id="chips"></div>
+  </div>
+
+  <main class="list" id="list"></main>
+</div>
+
+<button class="fab" id="addBtn" aria-label="Add a story">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+</button>
+
+<section class="reader" id="reader" aria-hidden="true" aria-label="Reading view">
+  <div class="rbar">
+    <button class="icon" id="rBack" aria-label="Back to library">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>
+    </button>
+    <div class="grow"></div>
+    <button class="icon" id="rStar" aria-label="Favourite">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="m12 3.6 2.6 5.3 5.8.85-4.2 4.1 1 5.8-5.2-2.75L6.8 19.65l1-5.8-4.2-4.1 5.8-.85Z"/></svg>
+    </button>
+    <button class="icon" id="rSize" aria-label="Text size">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 18 8.5 6l4.5 12M5.8 14h5.4"/><path d="M14.5 18l3.2-8 3.2 8M15.7 15.4h4"/></svg>
+    </button>
+    <button class="icon" id="rMore" aria-label="Story options">
+      <svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5.5" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="12" cy="18.5" r="1.7"/></svg>
+    </button>
+    <div class="progress"><i id="rProgress"></i></div>
+  </div>
+  <div class="rscroll" id="rScroll">
+    <article class="rbody">
+      <div class="rkicker" id="rKicker"></div>
+      <h1 id="rTitle"></h1>
+      <div class="rmeta" id="rMeta"></div>
+      <div class="rtext" id="rText"></div>
+      <div class="rend" id="rEnd">
+        <a class="linkbtn" id="rLink" target="_blank" rel="noopener noreferrer">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6"/><path d="M20 4 10 14"/><path d="M18.5 14v5a1.5 1.5 0 0 1-1.5 1.5H5A1.5 1.5 0 0 1 3.5 19V7A1.5 1.5 0 0 1 5 5.5h5"/></svg>
+          <span>Open the original</span>
+        </a>
+      </div>
+    </article>
+  </div>
+</section>
+
+<div class="scrim" id="scrim" hidden></div>
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle" hidden>
+  <div class="grip"></div>
+  <div class="sheet-head">
+    <h2 id="sheetTitle"></h2>
+    <button class="icon" id="sheetClose" aria-label="Close">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>
+    </button>
+  </div>
+  <div class="sheet-body" id="sheetBody"></div>
+  <div class="sheet-foot" id="sheetFoot" hidden></div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<input type="file" id="importFile" accept="application/json,.json" hidden />
+
+<script>
+(function () {
+  'use strict';
+
+  var KEY = 'rawi.v1';
+  var $ = function (id) { return document.getElementById(id); };
+
+  function el(tag, cls, text) {
+    var n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (text != null) n.textContent = text;
+    return n;
+  }
+  function uid() { return 's' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
+
+  var data = { stories: [], theme: null, size: 18 };
+  var ui = { q: '', tag: null, fav: false };
+  var currentId = null;
+
+  /* ---------------- storage ---------------- */
+  function normalize(s) {
+    if (!s || typeof s !== 'object') return null;
+    var text = typeof s.text === 'string' ? s.text : (typeof s.body === 'string' ? s.body : '');
+    var title = (s.title || '').toString().trim();
+    if (!text.trim() && !title) return null;
+    var when = Date.parse(s.savedAt);
+    return {
+      id: (typeof s.id === 'string' && s.id) ? s.id : uid(),
+      title: (title || 'Untitled').slice(0, 300),
+      subreddit: (s.subreddit || '').toString().replace(/^\/?r\//i, '').trim().slice(0, 60),
+      link: (s.link || s.url || '').toString().trim(),
+      text: text.replace(/\r\n/g, '\n'),
+      savedAt: isFinite(when) ? new Date(when).toISOString() : new Date().toISOString(),
+      favourite: !!s.favourite,
+      tags: Array.isArray(s.tags) ? s.tags.map(function (t) { return String(t).trim(); }).filter(Boolean).slice(0, 8) : []
+    };
+  }
+
+  function load() {
+    try {
+      var raw = localStorage.getItem(KEY);
+      if (!raw) return;
+      var d = JSON.parse(raw);
+      if (d && Array.isArray(d.stories)) {
+        data.stories = d.stories.map(normalize).filter(Boolean);
+      }
+      if (d && typeof d.size === 'number') data.size = Math.min(26, Math.max(15, d.size));
+      if (d && (d.theme === 'dark' || d.theme === 'light')) data.theme = d.theme;
+    } catch (e) {
+      console.warn('Could not read saved data', e);
+    }
+  }
+
+  function persist() {
+    try {
+      localStorage.setItem(KEY, JSON.stringify({ v: 1, stories: data.stories, theme: data.theme, size: data.size }));
+    } catch (e) {
+      toast('Storage is full. Export a backup.');
+    }
+  }
+
+  /* ---------------- theme ---------------- */
+  function applyTheme() {
+    var t = data.theme || 'dark';
+    document.documentElement.setAttribute('data-theme', t);
+    $('themeIcon').innerHTML = t === 'dark'
+      ? '<path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z"/>'
+      : '<circle cx="12" cy="12" r="4.2"/><path d="M12 2.6v2.2M12 19.2v2.2M2.6 12h2.2M19.2 12h2.2M5.4 5.4l1.6 1.6M17 17l1.6 1.6M18.6 5.4 17 7M7 17l-1.6 1.6"/>';
+    var meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.setAttribute('content', t === 'dark' ? '#100e0d' : '#f7f3ec');
+  }
+
+  function applySize() {
+    document.documentElement.style.setProperty('--fs', data.size + 'px');
+  }
+
+  function setSize(v) {
+    data.size = Math.min(26, Math.max(15, v));
+    applySize();
+    persist();
+  }
+
+  /* ---------------- helpers ---------------- */
+  function fmtDate(iso) {
+    var d = new Date(iso);
+    if (isNaN(d)) return '';
+    return d.toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' });
+  }
+  function words(t) { return (t || '').trim().split(/\s+/).filter(Boolean).length; }
+  function readMin(t) { return Math.max(1, Math.round(words(t) / 220)); }
+  function storyById(id) {
+    for (var i = 0; i < data.stories.length; i++) if (data.stories[i].id === id) return data.stories[i];
+    return null;
+  }
+  function sorted() {
+    return data.stories.slice().sort(function (a, b) { return new Date(b.savedAt) - new Date(a.savedAt); });
+  }
+  function tagCounts() {
+    var m = {};
+    data.stories.forEach(function (s) {
+      s.tags.forEach(function (t) { m[t] = (m[t] || 0) + 1; });
+    });
+    return Object.keys(m).sort(function (a, b) { return m[b] - m[a] || a.localeCompare(b); })
+      .map(function (k) { return { tag: k, n: m[k] }; });
+  }
+  function matches(s) {
+    if (ui.fav && !s.favourite) return false;
+    if (ui.tag && s.tags.indexOf(ui.tag) === -1) return false;
+    var q = ui.q.trim().toLowerCase();
+    if (!q) return true;
+    var hay = (s.title + ' ' + s.subreddit + ' ' + s.text + ' ' + s.tags.join(' ') + ' ' + s.link).toLowerCase();
+    return q.split(/\s+/).every(function (w) { return hay.indexOf(w) !== -1; });
+  }
+
+  var toastTimer = null;
+  function toast(msg) {
+    var t = $('toast');
+    t.textContent = msg;
+    t.classList.add('on');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { t.classList.remove('on'); }, 2200);
+  }
+
+  /* ---------------- chips ---------------- */
+  function renderChips() {
+    var box = $('chips');
+    box.innerHTML = '';
+    var favCount = data.stories.filter(function (s) { return s.favourite; }).length;
+
+    var all = el('button', 'chip' + (!ui.fav && !ui.tag ? ' on' : ''));
+    all.appendChild(el('span', null, 'All'));
+    all.appendChild(el('span', 'n', String(data.stories.length)));
+    all.onclick = function () { ui.fav = false; ui.tag = null; render(); };
+    box.appendChild(all);
+
+    var fav = el('button', 'chip' + (ui.fav ? ' on' : ''));
+    fav.appendChild(el('span', null, '★ Favourites'));
+    fav.appendChild(el('span', 'n', String(favCount)));
+    fav.onclick = function () { ui.fav = !ui.fav; ui.tag = null; render(); };
+    box.appendChild(fav);
+
+    tagCounts().forEach(function (t) {
+      var c = el('button', 'chip' + (ui.tag === t.tag ? ' on' : ''));
+      c.appendChild(el('span', null, '#' + t.tag));
+      c.onclick = function () { ui.tag = (ui.tag === t.tag ? null : t.tag); ui.fav = false; render(); };
+      box.appendChild(c);
+    });
+  }
+
+  /* ---------------- cards ---------------- */
+  function card(s) {
+    var c = el('article', 'card');
+    c.tabIndex = 0;
+    c.setAttribute('role', 'button');
+
+    var top = el('div', 'card-top');
+    var kicker = el('div', 'card-kicker');
+    if (s.subreddit) {
+      kicker.appendChild(el('span', 'sub', 'r/' + s.subreddit));
+      kicker.appendChild(el('span', 'dot', '·'));
+    }
+    kicker.appendChild(el('span', 'date', fmtDate(s.savedAt)));
+    top.appendChild(kicker);
+
+    var star = el('button', 'star' + (s.favourite ? ' on' : ''), '★');
+    star.setAttribute('aria-label', s.favourite ? 'Remove from favourites' : 'Add to favourites');
+    star.setAttribute('aria-pressed', s.favourite ? 'true' : 'false');
+    star.onclick = function (e) {
+      e.stopPropagation();
+      toggleFav(s.id);
+    };
+    top.appendChild(star);
+    c.appendChild(top);
+
+    c.appendChild(el('h2', 'title', s.title || 'Untitled'));
+    if (s.text.trim()) c.appendChild(el('p', 'excerpt', s.text.replace(/\s+/g, ' ').trim().slice(0, 200)));
+
+    var meta = el('div', 'card-meta');
+    meta.appendChild(el('span', null, readMin(s.text) + ' min read'));
+    if (s.tags.length) {
+      meta.appendChild(el('span', 'sep'));
+      var tw = el('div', 'tags');
+      s.tags.slice(0, 3).forEach(function (t) { tw.appendChild(el('span', 'tag', '#' + t)); });
+      if (s.tags.length > 3) tw.appendChild(el('span', 'tag', '+' + (s.tags.length - 3)));
+      meta.appendChild(tw);
+    }
+    c.appendChild(meta);
+
+    c.onclick = function () { openReader(s.id); };
+    c.onkeydown = function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openReader(s.id); } };
+    return c;
+  }
+
+  function toggleFav(id) {
+    var s = storyById(id);
+    if (!s) return;
+    s.favourite = !s.favourite;
+    persist();
+    render();
+    if (currentId === id) syncReaderFav();
+  }
+
+  function render() {
+    renderChips();
+    var list = $('list');
+    list.innerHTML = '';
+    var items = sorted().filter(matches);
+
+    if (!data.stories.length) {
+      var e = el('div', 'empty');
+      var ic = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+      ic.setAttribute('viewBox', '0 0 24 24');
+      ic.setAttribute('fill', 'none');
+      ic.setAttribute('stroke', 'currentColor');
+      ic.setAttribute('stroke-width', '1.5');
+      ic.setAttribute('stroke-linecap', 'round');
+      ic.setAttribute('class', 'ic');
+      ic.innerHTML = '<path d="M12 6.5C10.4 5.2 8.3 4.6 5.5 4.7c-.8 0-1.5.7-1.5 1.5v10.4c0 .8.7 1.4 1.5 1.4 2.8-.1 4.9.5 6.5 1.8"/><path d="M12 6.5c1.6-1.3 3.7-1.9 6.5-1.8.8 0 1.5.7 1.5 1.5v10.4c0 .8-.7 1.4-1.5 1.4-2.8-.1-4.9.5-6.5 1.8"/><path d="M12 6.5v13"/>';
+      e.appendChild(ic);
+      e.appendChild(el('h3', null, 'Your shelf is empty'));
+      e.appendChild(el('p', null, 'Paste a story you liked and it stays here, ready to read whenever you want. No Reddit, no signal needed.'));
+      var b = el('button', null, 'Add your first story');
+      b.onclick = function () { openEditor(null); };
+      e.appendChild(b);
+      list.appendChild(e);
+      return;
+    }
+
+    if (!items.length) {
+      var n = el('div', 'empty');
+      n.appendChild(el('h3', null, 'Nothing matches'));
+      n.appendChild(el('p', null, 'No story here fits that search or filter.'));
+      var r = el('button', null, 'Clear filters');
+      r.onclick = function () { ui = { q: '', tag: null, fav: false }; $('q').value = ''; $('clearQ').hidden = true; render(); };
+      n.appendChild(r);
+      list.appendChild(n);
+      return;
+    }
+
+    var meta = el('div', 'list-meta', items.length + (items.length === 1 ? ' story' : ' stories') + ' · newest first');
+    list.appendChild(meta);
+    items.forEach(function (s) { list.appendChild(card(s)); });
+  }
+
+  /* ---------------- reader ---------------- */
+  function openReader(id, noPush) {
+    var s = storyById(id);
+    if (!s) return;
+    currentId = id;
+
+    var k = $('rKicker');
+    k.innerHTML = '';
+    if (s.subreddit) { k.appendChild(el('span', 'sub', 'r/' + s.subreddit)); k.appendChild(el('span', null, '·')); }
+    k.appendChild(el('span', null, fmtDate(s.savedAt)));
+
+    $('rTitle').textContent = s.title || 'Untitled';
+
+    var meta = $('rMeta');
+    meta.innerHTML = '';
+    meta.appendChild(el('span', null, readMin(s.text) + ' min read'));
+    meta.appendChild(el('span', null, '·'));
+    meta.appendChild(el('span', null, words(s.text).toLocaleString() + ' words'));
+    if (s.tags.length) {
+      meta.appendChild(el('span', null, '·'));
+      var tw = el('div', 'tags');
+      s.tags.forEach(function (t) { tw.appendChild(el('span', 'tag', '#' + t)); });
+      meta.appendChild(tw);
+    }
+
+    var body = $('rText');
+    body.innerHTML = '';
+    var paras = s.text.replace(/\r\n/g, '\n').split(/\n{2,}/).map(function (p) { return p.trim(); }).filter(Boolean);
+    if (!paras.length) paras = ['(no text saved for this story)'];
+    paras.forEach(function (p) { body.appendChild(el('p', null, p)); });
+
+    var link = $('rLink');
+    var end = $('rEnd');
+    if (s.link) {
+      link.href = s.link;
+      link.querySelector('span').textContent = linkLabel(s.link);
+      end.hidden = false;
+    } else {
+      link.removeAttribute('href');
+      end.hidden = true;
+    }
+
+    syncReaderFav();
+    applySize();
+    var r = $('reader');
+    r.classList.add('open');
+    r.setAttribute('aria-hidden', 'false');
+    $('rScroll').scrollTop = 0;
+    $('rProgress').style.width = '0%';
+    document.body.style.overflow = 'hidden';
+    hideSizePop();
+    if (!noPush) pushLayer();
+  }
+
+  function linkLabel(url) {
+    try {
+      var u = new URL(url);
+      if (u.hostname.indexOf('reddit') !== -1) return 'Open on Reddit';
+      return 'Open ' + u.hostname.replace(/^www\./, '');
+    } catch (e) { return 'Open the original'; }
+  }
+
+  function closeReader() {
+    var r = $('reader');
+    r.classList.remove('open');
+    r.setAttribute('aria-hidden', 'true');
+    document.body.style.overflow = '';
+    hideSizePop();
+    currentId = null;
+  }
+
+  function syncReaderFav() {
+    var s = currentId ? storyById(currentId) : null;
+    var b = $('rStar');
+    if (s && s.favourite) { b.classList.add('accent'); b.setAttribute('aria-pressed', 'true'); }
+    else { b.classList.remove('accent'); b.setAttribute('aria-pressed', 'false'); }
+  }
+
+  function onReaderScroll() {
+    var sc = $('rScroll');
+    var max = sc.scrollHeight - sc.clientHeight;
+    var pct = max > 2 ? Math.min(100, Math.max(0, (sc.scrollTop / max) * 100)) : 0;
+    $('rProgress').style.width = pct + '%';
+  }
+
+  /* ---------------- text size ---------------- */
+  var sizePop = null;
+  function showSizePop() {
+    if (sizePop) { hideSizePop(); return; }
+    var p = el('div', 'sizepop');
+    var less = el('button');
+    less.innerHTML = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12h14"/></svg>';
+    less.setAttribute('aria-label', 'Smaller text');
+    var val = el('span', 'val', data.size + 'px');
+    var more = el('button');
+    more.innerHTML = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>';
+    more.setAttribute('aria-label', 'Bigger text');
+    less.onclick = function () { setSize(data.size - 1); val.textContent = data.size + 'px'; };
+    more.onclick = function () { setSize(data.size + 1); val.textContent = data.size + 'px'; };
+    p.appendChild(less); p.appendChild(val); p.appendChild(more);
+    document.body.appendChild(p);
+    sizePop = p;
+  }
+  function hideSizePop() {
+    if (sizePop && sizePop.parentNode) sizePop.parentNode.removeChild(sizePop);
+    sizePop = null;
+  }
+  /* ---------------- layers ---------------- */
+  var sheetOpen = false;
+  var ignorePop = 0;
+
+  function pushLayer() {
+    try { history.pushState({ rawi: 1 }, ''); } catch (e) { /* file:// may refuse */ }
+  }
+  function popLayer() {
+    if (history.state && history.state.rawi) { ignorePop++; try { history.back(); } catch (e) { ignorePop--; } }
+  }
+  function readerIsOpen() { return $('reader').classList.contains('open'); }
+
+  function openSheet(title, bodyHTML, footHTML, onMount) {
+    $('sheetTitle').textContent = title;
+    var b = $('sheetBody');
+    b.innerHTML = bodyHTML;
+    var f = $('sheetFoot');
+    if (footHTML) { f.innerHTML = footHTML; f.hidden = false; } else { f.innerHTML = ''; f.hidden = true; }
+    var s = $('sheet'), scrim = $('scrim');
+    s.hidden = false; scrim.hidden = false;
+    requestAnimationFrame(function () {
+      s.classList.add('open');
+      scrim.classList.add('on');
+    });
+    sheetOpen = true;
+    b.scrollTop = 0;
+    if (onMount) onMount(b, f);
+    pushLayer();
+  }
+
+  function closeSheet() {
+    var s = $('sheet'), scrim = $('scrim');
+    s.classList.remove('open');
+    scrim.classList.remove('on');
+    sheetOpen = false;
+    setTimeout(function () {
+      if (!sheetOpen) { s.hidden = true; scrim.hidden = true; }
+    }, 300);
+  }
+
+  function closeSheetUI() { closeSheet(); popLayer(); }
+
+  /* ---------------- editor ---------------- */
+  var EDITOR_FORM = '' +
+    '<div class="field" style="margin-top:2px">' +
+      '<label for="fTitle">Title</label>' +
+      '<input id="fTitle" type="text" placeholder="What is the story called?" autocomplete="off" maxlength="300">' +
+    '</div>' +
+    '<div class="row2">' +
+      '<div class="field"><label for="fSub">Subreddit <span class="opt">optional</span></label>' +
+        '<input id="fSub" type="text" placeholder="AmITheAsshole" autocomplete="off"></div>' +
+      '<div class="field"><label for="fTags">Tags <span class="opt">optional</span></label>' +
+        '<input id="fTags" type="text" placeholder="horror, short" autocomplete="off"></div>' +
+    '</div>' +
+    '<div class="field"><label for="fLink">Link <span class="opt">optional</span></label>' +
+      '<input id="fLink" type="text" inputmode="url" placeholder="reddit.com/r/..." autocomplete="off"></div>' +
+    '<div class="field"><label for="fText">Story text</label>' +
+      '<textarea id="fText" placeholder="Paste the story here..."></textarea>' +
+      '<div class="hint">Paste the text itself, not only the link. That is what lets you read it with no signal.</div></div>';
+
+  function openEditor(id) {
+    var s = id ? storyById(id) : null;
+    openSheet(s ? 'Edit story' : 'Add a story', EDITOR_FORM,
+      '<button class="btn-primary" id="saveBtn">' + (s ? 'Save changes' : 'Save story') + '</button>',
+      function () {
+        if (s) {
+          $('fTitle').value = s.title === 'Untitled' ? '' : s.title;
+          $('fSub').value = s.subreddit;
+          $('fTags').value = s.tags.join(', ');
+          $('fLink').value = s.link;
+          $('fText').value = s.text;
+        }
+        $('saveBtn').onclick = function () { saveStory(id); };
+      });
+  }
+
+  function saveStory(id) {
+    var title = $('fTitle').value.trim();
+    var sub = $('fSub').value.trim().replace(/^\/?r\//i, '');
+    var link = $('fLink').value.trim();
+    var text = $('fText').value.replace(/\r\n/g, '\n').trim();
+    var tags = $('fTags').value.split(',').map(function (t) { return t.trim().replace(/^#/, ''); }).filter(Boolean);
+
+    if (!text) { toast('Paste the story text first'); $('fText').focus(); return; }
+    if (!title) title = text.split('\n')[0].trim().slice(0, 90);
+    if (link && !/^[a-z][a-z0-9+.-]*:\/\//i.test(link)) link = 'https://' + link;
+    tags = tags.filter(function (t, i) { return tags.indexOf(t) === i; }).slice(0, 8);
+
+    var existing = id ? storyById(id) : null;
+    if (existing) {
+      existing.title = title.slice(0, 300);
+      existing.subreddit = sub.slice(0, 60);
+      existing.link = link;
+      existing.text = text;
+      existing.tags = tags;
+    } else {
+      data.stories.push({
+        id: uid(), title: title.slice(0, 300), subreddit: sub.slice(0, 60), link: link,
+        text: text, savedAt: new Date().toISOString(), favourite: false, tags: tags
+      });
+    }
+    persist();
+    closeSheetUI();
+    render();
+    if (existing && readerIsOpen()) openReader(existing.id, true);
+    toast(existing ? 'Changes saved' : 'Saved to your shelf');
+  }
+
+  /* ---------------- backup menu ---------------- */
+  var ICON = {
+    down: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 11 5 5 5-5"/><path d="M4 20h16"/></svg>',
+    up: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4"/><path d="m7 8 5-5 5 5"/><path d="M4 20h16"/></svg>',
+    copy: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M15 5.5A2.5 2.5 0 0 0 12.5 3H6a2.5 2.5 0 0 0-2.5 2.5V13"/></svg>',
+    edit: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4l10-10a2.5 2.5 0 0 0-3.5-3.5L4.5 16.5 4 20Z"/></svg>',
+    trash: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16"/><path d="M9 7V5h6v2"/><path d="M6 7l1 13h10l1-13"/></svg>'
+  };
+
+  function menuItem(id, icon, label, sub, danger) {
+    return '<button class="menu-item' + (danger ? ' danger' : '') + '" id="' + id + '">' + icon +
+      '<span><span>' + label + '</span>' + (sub ? '<span class="sub2">' + sub + '</span>' : '') + '</span></button>';
+  }
+
+  function openMenu() {
+    var kb = Math.max(1, Math.round(JSON.stringify(data.stories).length / 1024));
+    var html = '<div class="list-meta" style="padding:2px 0 10px">' + data.stories.length +
+      (data.stories.length === 1 ? ' story' : ' stories') + ' · about ' + kb + ' KB on this device</div>' +
+      menuItem('expBtn', ICON.down, 'Export backup', 'Saves every story to a .json file you can keep or move to another phone.') +
+      menuItem('copyBtn', ICON.copy, 'Copy backup text', 'Copies the same backup so you can paste it into a note or a message.') +
+      menuItem('impBtn', ICON.up, 'Import backup', 'Adds stories from a backup file back into this shelf.') +
+      '<div class="hint" style="padding:16px 2px 6px">Everything stays on this phone. Rawi never sends your stories anywhere and needs no connection.</div>';
+
+    openSheet('Backup', html, null, function () {
+      $('expBtn').onclick = function () { exportBackup(); closeSheetUI(); };
+      $('copyBtn').onclick = function () { copyBackup(); };
+      $('impBtn').onclick = function () { closeSheetUI(); setTimeout(function () { $('importFile').click(); }, 320); };
+    });
+  }
+
+  function backupJSON() {
+    return JSON.stringify({ app: 'rawi', version: 1, exportedAt: new Date().toISOString(), stories: data.stories }, null, 2);
+  }
+
+  function exportBackup() {
+    var blob = new Blob([backupJSON()], { type: 'application/json' });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = 'rawi-backup-' + new Date().toISOString().slice(0, 10) + '.json';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(function () { URL.revokeObjectURL(url); }, 5000);
+    toast('Backup saved as a file');
+  }
+
+  function copyBackup() {
+    var text = backupJSON();
+    function done() { closeSheetUI(); toast('Backup copied'); }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done, fallback);
+    } else fallback();
+    function fallback() {
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); done(); }
+      catch (e) { toast('Could not copy. Use Export instead.'); }
+      ta.remove();
+    }
+  }
+
+  function importBackup(file) {
+    var reader = new FileReader();
+    reader.onload = function () {
+      var parsed = null;
+      try { parsed = JSON.parse(String(reader.result)); }
+      catch (e) { toast('That file is not a Rawi backup'); return; }
+      var incoming = Array.isArray(parsed) ? parsed : (parsed && Array.isArray(parsed.stories) ? parsed.stories : null);
+      if (!incoming) { toast('That file is not a Rawi backup'); return; }
+      var known = {};
+      data.stories.forEach(function (s) { known[s.id] = true; });
+      var added = 0;
+      incoming.forEach(function (raw) {
+        var s = normalize(raw);
+        if (!s) return;
+        if (known[s.id]) s.id = uid();
+        known[s.id] = true;
+        data.stories.push(s);
+        added++;
+      });
+      persist();
+      render();
+      toast(added ? 'Added ' + added + (added === 1 ? ' story' : ' stories') : 'Nothing new in that backup');
+    };
+    reader.readAsText(file);
+  }
+
+  /* ---------------- story options ---------------- */
+  function openStoryMenu() {
+    var s = storyById(currentId);
+    if (!s) return;
+    var html = menuItem('edBtn', ICON.edit, 'Edit this story', null, false) +
+      (s.link ? menuItem('cpBtn', ICON.copy, 'Copy the link', null, false) : '') +
+      menuItem('delBtn', ICON.trash, 'Delete this story', 'Removes it from this phone. Export a backup first if you might want it back.', true);
+
+    openSheet('Story', html, null, function () {
+      $('edBtn').onclick = function () { closeSheetUI(); setTimeout(function () { openEditor(s.id); }, 200); };
+      if ($('cpBtn')) $('cpBtn').onclick = function () {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(s.link).then(function () { toast('Link copied'); closeSheetUI(); }, function () { toast('Could not copy the link'); });
+        } else { toast('Could not copy the link'); }
+      };
+      var del = $('delBtn'), armed = false;
+      del.onclick = function () {
+        if (!armed) {
+          armed = true;
+          del.querySelector('span > span').textContent = 'Tap again to delete';
+          return;
+        }
+        data.stories = data.stories.filter(function (x) { return x.id !== s.id; });
+        persist();
+        closeSheet();
+        closeReader();
+        ignorePop += 2;
+        try { history.go(-2); } catch (e) { ignorePop -= 2; }
+        render();
+        toast('Story deleted');
+      };
+    });
+  }
+
+  /* ---------------- wiring ---------------- */
+  function init() {
+    load();
+    if (!data.theme) {
+      data.theme = (window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches) ? 'light' : 'dark';
+    }
+    applyTheme();
+    applySize();
+    render();
+
+    $('themeBtn').onclick = function () {
+      data.theme = data.theme === 'dark' ? 'light' : 'dark';
+      applyTheme();
+      persist();
+    };
+    $('menuBtn').onclick = openMenu;
+    $('addBtn').onclick = function () { openEditor(null); };
+    $('sheetClose').onclick = closeSheetUI;
+    $('scrim').onclick = closeSheetUI;
+
+    $('q').addEventListener('input', function (e) {
+      ui.q = e.target.value;
+      $('clearQ').hidden = !ui.q;
+      render();
+    });
+    $('clearQ').onclick = function () {
+      ui.q = '';
+      $('q').value = '';
+      $('clearQ').hidden = true;
+      render();
+      $('q').focus();
+    };
+
+    $('rBack').onclick = function () { closeReader(); popLayer(); };
+    $('rStar').onclick = function () { if (currentId) toggleFav(currentId); };
+    $('rSize').onclick = showSizePop;
+    $('rMore').onclick = openStoryMenu;
+    $('rScroll').addEventListener('scroll', onReaderScroll, { passive: true });
+
+    $('importFile').addEventListener('change', function (e) {
+      var f = e.target.files && e.target.files[0];
+      if (f) importBackup(f);
+      e.target.value = '';
+    });
+
+    window.addEventListener('scroll', function () {
+      $('top').classList.toggle('scrolled', window.scrollY > 4);
+    }, { passive: true });
+
+    window.addEventListener('popstate', function () {
+      if (ignorePop > 0) { ignorePop--; return; }
+      if (sheetOpen) { closeSheet(); return; }
+      if (readerIsOpen()) { closeReader(); return; }
+    });
+
+    document.addEventListener('keydown', function (e) {
+      if (e.key !== 'Escape') return;
+      if (sheetOpen) closeSheetUI();
+      else if (readerIsOpen()) { closeReader(); popLayer(); }
+      else hideSizePop();
+    });
+
+    document.addEventListener('click', function (e) {
+      if (sizePop && !sizePop.contains(e.target) && e.target !== $('rSize') && !$('rSize').contains(e.target)) hideSizePop();
+    });
+  }
+
+  init();
+})();
+</script>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#1c1614">
+<link rel="apple-touch-icon" href="icon-192.png">
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', function () {
+    navigator.serviceWorker.register('sw.js').catch(function () {});
+  });
+}
+</script>
+</body>
+</html>
