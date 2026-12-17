@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "io.github.mohamedhamdanonly777_gif.twa",
+      "sha256_cert_fingerprints": [
+        "CA:59:97:9D:5D:6F:7F:3C:2B:F3:CE:CE:E3:B2:D1:90:48:11:46:9B:7D:E8:52:59:33:D9:86:C0:68:0A:7B:36"
+      ]
+    }
+  }
+]
